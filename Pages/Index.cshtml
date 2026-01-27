@@ -1,0 +1,176 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Send Email";
+}
+
+<div class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="border-b border-slate-800 bg-slate-900/70 backdrop-blur">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-600/20 text-blue-400">
+                    <span class="material-symbols-outlined">send</span>
+                </div>
+                <div>
+                    <p class="text-sm text-slate-400">MailSMTP Pro</p>
+                    <p class="text-lg font-semibold text-white">Send Email</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-6 text-sm text-slate-300">
+                <span class="hover:text-white">Dashboard</span>
+                <span class="hover:text-white">Logs</span>
+                <span class="hover:text-white">Settings</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-6 py-10">
+     <!--   <div class="mb-8">
+            <h1 class="text-3xl font-black tracking-tight text-white">Send Email</h1>
+            <p class="text-slate-400 mt-2">Configure SMTP and compose your message with Microsoft 365 or Google defaults prefilled.</p>
+        </div> -->
+
+        @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+        {
+            <div class="mb-6 rounded-xl border px-4 py-3 @(Model.IsSuccess ? "border-green-500/50 bg-green-500/10 text-green-200" : "border-red-500/50 bg-red-500/10 text-red-200")">
+                @Model.StatusMessage
+            </div>
+        }
+
+        <form method="post" asp-antiforgery="true" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-xl border border-slate-800 bg-slate-900 shadow-xl shadow-slate-900/40 flex flex-col">
+                <div class="px-6 py-5 border-b border-slate-800">
+                    <h2 class="text-lg font-semibold text-white">SMTP Configuration</h2>
+                </div>
+                <div class="p-6 space-y-6 flex-grow">
+                    <div class="flex h-12 items-center justify-center rounded-lg bg-slate-800 p-1 gap-1">
+                        <label class="flex cursor-pointer h-full grow items-center justify-center rounded-md px-3 text-sm font-semibold text-slate-300 has-[:checked]:bg-slate-900 has-[:checked]:text-white has-[:checked]:shadow">
+                            <span>Microsoft SMTP</span>
+                            <input class="hidden" type="radio" asp-for="Input.Provider" value="Microsoft365" id="provider-m365">
+                        </label>
+                        <label class="flex cursor-pointer h-full grow items-center justify-center rounded-md px-3 text-sm font-semibold text-slate-300 has-[:checked]:bg-slate-900 has-[:checked]:text-white has-[:checked]:shadow">
+                            <span>Google SMTP</span>
+                            <input class="hidden" type="radio" asp-for="Input.Provider" value="Gmail" id="provider-gmail">
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="col-span-2">
+                            <label asp-for="Input.Host" class="block mb-2 text-sm font-medium text-slate-200">SMTP Server</label>
+                            <input asp-for="Input.Host" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="smtp.office365.com" />
+                            <span asp-validation-for="Input.Host" class="text-amber-300 text-sm"></span>
+                        </div>
+                        <div class="col-span-1">
+                            <label asp-for="Input.Port" class="block mb-2 text-sm font-medium text-slate-200">Port</label>
+                            <input asp-for="Input.Port" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="587" type="number" />
+                            <span asp-validation-for="Input.Port" class="text-amber-300 text-sm"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Input.Security" class="block mb-2 text-sm font-medium text-slate-200">Encryption</label>
+                        <select asp-for="Input.Security" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="StartTls">TLS/StartTLS</option>
+                            <option value="SslOnConnect">SSL on connect</option>
+                            <option value="Auto">Auto</option>
+                            <option value="None">None</option>
+                        </select>
+                        <span asp-validation-for="Input.Security" class="text-amber-300 text-sm"></span>
+                        <p class="text-xs text-slate-400 mt-2">O365: smtp.office365.com:587 (StartTLS). Gmail: smtp.gmail.com:587 (app password).</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-5">
+                        <div>
+                            <label asp-for="Input.FromEmail" class="block mb-2 text-sm font-medium text-slate-200">Username / From</label>
+                            <input asp-for="Input.FromEmail" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="user@domain.com" />
+                            <span asp-validation-for="Input.FromEmail" class="text-amber-300 text-sm"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Input.Password" class="block mb-2 text-sm font-medium text-slate-200">Password / App Password</label>
+                            <input asp-for="Input.Password" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" type="password" autocomplete="current-password" placeholder="********" />
+                            <span asp-validation-for="Input.Password" class="text-amber-300 text-sm"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Input.ToEmail" class="block mb-2 text-sm font-medium text-slate-200">Recipient</label>
+                            <input asp-for="Input.ToEmail" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="recipient@example.com" />
+                            <span asp-validation-for="Input.ToEmail" class="text-amber-300 text-sm"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-5 border-t border-slate-800 bg-slate-900/70 flex flex-col gap-3">
+                    <button type="submit" asp-page-handler="Test" class="w-full h-11 border-2 border-blue-500 text-blue-200 font-semibold rounded-lg hover:bg-blue-500/10 transition flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">network_check</span>
+                        Test Connection
+                    </button>
+                    <p class="text-xs text-slate-500">We only use these values for this single request.</p>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900 shadow-xl shadow-slate-900/40 flex flex-col">
+                <div class="px-6 py-5 border-b border-slate-800">
+                    <h2 class="text-lg font-semibold text-white">Email Compose</h2>
+                </div>
+                <div class="p-6 space-y-5 flex-grow">
+                    <div>
+                        <label asp-for="Input.Subject" class="block mb-2 text-sm font-medium text-slate-200">Subject</label>
+                        <input asp-for="Input.Subject" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter email subject" />
+                        <span asp-validation-for="Input.Subject" class="text-amber-300 text-sm"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Input.Body" class="block mb-2 text-sm font-medium text-slate-200">Body</label>
+                        <textarea asp-for="Input.Body" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white p-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[140px]" placeholder="Compose your email message here..."></textarea>
+                        <span asp-validation-for="Input.Body" class="text-amber-300 text-sm"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Input.Attachment" class="block mb-2 text-sm font-medium text-slate-200">Attachment</label>
+                        <input asp-for="Input.Attachment" type="file" class="block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600" />
+                        <span asp-validation-for="Input.Attachment" class="text-amber-300 text-sm"></span>
+                    </div>
+                </div>
+                <div class="px-6 py-5 border-t border-slate-800 bg-slate-900/70">
+                    <button type="submit" asp-page-handler="Send" class="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30">
+                        <span class="material-symbols-outlined">send</span>
+                        Send Email
+                    </button>
+                    <div class="mt-3 text-xs text-slate-500">
+                        Credentials are not stored; attachments remain in memory for this send.
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2" asp-validation-summary="ModelOnly"></div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const defaults = {
+                Microsoft365: { host: 'smtp.office365.com', port: 587, security: 'StartTls' },
+                Gmail: { host: 'smtp.gmail.com', port: 587, security: 'StartTls' }
+            };
+
+            const hostInput = document.getElementById('Input_Host');
+            const portInput = document.getElementById('Input_Port');
+            const securitySelect = document.getElementById('Input_Security');
+
+            const applyDefaults = provider => {
+                const preset = defaults[provider];
+                hostInput.value = preset.host;
+                portInput.value = preset.port;
+                securitySelect.value = preset.security;
+            };
+
+            document.querySelectorAll('input[name="Input.Provider"]').forEach(radio => {
+                radio.addEventListener('change', evt => applyDefaults(evt.target.value));
+            });
+
+            const checked = document.querySelector('input[name="Input.Provider"]:checked');
+            if (checked) {
+                applyDefaults(checked.value);
+            }
+        })();
+    </script>
+}
