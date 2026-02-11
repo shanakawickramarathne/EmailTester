@@ -32,3 +32,8 @@ _TestResults*/
 node_modules/
 wwwroot/lib/
 .env
+Styles/
+wwwroot/css/tailwind.css
+package-lock.json
+npm-debug.log
+

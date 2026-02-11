@@ -4,143 +4,243 @@
     ViewData["Title"] = "Send Email";
 }
 
-<div class="min-h-screen bg-slate-950 text-slate-100">
-    <div class="border-b border-slate-800 bg-slate-900/70 backdrop-blur">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-600/20 text-blue-400">
-                    <span class="material-symbols-outlined">send</span>
-                </div>
-                <div>
-                    <p class="text-sm text-slate-400">MailSMTP Pro</p>
-                    <p class="text-lg font-semibold text-white">Send Email</p>
-                </div>
+<div class="min-h-screen bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 flex flex-col">
+    <header class="h-16 border-b border-slate-200 dark:border-primary/20 flex items-center justify-between px-8 bg-white dark:bg-[#0b0f18] shrink-0 w-full">
+        <div class="flex items-center gap-3">
+            <div class="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
+                <span class="material-symbols-outlined text-white">mail</span>
             </div>
-            <div class="flex items-center gap-6 text-sm text-slate-300">
-                <span class="hover:text-white">Dashboard</span>
-                <span class="hover:text-white">Logs</span>
-                <span class="hover:text-white">Settings</span>
+            <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">EmailPro <span class="text-xs text-slate-500 dark:text-primary/60 ml-2">Admin Console</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 text-xs text-slate-500 bg-slate-100 dark:bg-primary/10 px-3 py-1.5 rounded-full font-medium mr-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                SMTP Status: Connected
+            </div>
+            <div class="flex items-center gap-3 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                <span class="material-symbols-outlined text-sm p-1 rounded bg-white dark:bg-transparent text-slate-900 dark:text-slate-400" id="theme-light">light_mode</span>
+                <span class="material-symbols-outlined text-sm p-1 rounded bg-transparent dark:bg-primary text-slate-500 dark:text-white" id="theme-dark">dark_mode</span>
             </div>
         </div>
-    </div>
+    </header>
 
-    <div class="max-w-6xl mx-auto px-6 py-10">
-     <!--   <div class="mb-8">
-            <h1 class="text-3xl font-black tracking-tight text-white">Send Email</h1>
-            <p class="text-slate-400 mt-2">Configure SMTP and compose your message with Microsoft 365 or Google defaults prefilled.</p>
-        </div> -->
-
+    <main class="relative flex-1 flex flex-col overflow-hidden h-[calc(100vh-64px)] w-full">
         @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
         {
-            <div class="mb-6 rounded-xl border px-4 py-3 @(Model.IsSuccess ? "border-green-500/50 bg-green-500/10 text-green-200" : "border-red-500/50 bg-red-500/10 text-red-200")">
+            <div id="status-toast" role="status" class="fixed bottom-16 right-6 z-50 max-w-sm rounded-xl border px-4 py-3 shadow-lg backdrop-blur-md @(Model.IsSuccess ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-100" : "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-100")">
                 @Model.StatusMessage
             </div>
         }
+        
+        <div class="flex-1 grid grid-cols-3 overflow-hidden w-full">
+            <!-- SMTP Configuration -->
+            <form method="post" asp-antiforgery="true" enctype="multipart/form-data" class="p-8 flex flex-col border-r border-slate-200 dark:border-primary/20 overflow-y-auto">
+                <div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-symbols-outlined text-primary">settings_ethernet</span>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-primary/80">SMTP Configuration</h4>
+                    </div>
+                
+                    <div class="space-y-4">
+                        <!-- Provider Selection -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-tight">Service Provider</label>
+                            <div class="flex p-1 bg-slate-100 dark:bg-background-dark rounded-lg">
+                                <label class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md cursor-pointer text-xs font-bold transition-all has-[:checked]:bg-white dark:has-[:checked]:bg-primary has-[:checked]:text-primary dark:has-[:checked]:text-white text-slate-500 dark:text-slate-400">
+                                    <input class="hidden" type="radio" asp-for="Input.Provider" value="Microsoft365" id="provider-m365">
+                                    Microsoft
+                                </label>
+                                <label class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md cursor-pointer text-xs font-bold transition-all has-[:checked]:bg-white dark:has-[:checked]:bg-primary has-[:checked]:text-primary dark:has-[:checked]:text-white text-slate-500 dark:text-slate-400">
+                                    <input class="hidden" type="radio" asp-for="Input.Provider" value="Gmail" id="provider-gmail">
+                                    Google
+                                </label>
+                                <label class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md cursor-pointer text-xs font-bold transition-all has-[:checked]:bg-white dark:has-[:checked]:bg-primary has-[:checked]:text-primary dark:has-[:checked]:text-white text-slate-500 dark:text-slate-400">
+                                    <input class="hidden" type="radio" asp-for="Input.Provider" value="Custom" id="provider-custom">
+                                    Custom
+                                </label>
+                            </div>
+                        </div>
 
-        <form method="post" asp-antiforgery="true" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="rounded-xl border border-slate-800 bg-slate-900 shadow-xl shadow-slate-900/40 flex flex-col">
-                <div class="px-6 py-5 border-b border-slate-800">
-                    <h2 class="text-lg font-semibold text-white">SMTP Configuration</h2>
+                        <div id="oauth-fields" class="space-y-4 hidden">
+                                            <div>
+                                                <label asp-for="Input.TenantId" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Tenant ID</label>
+                                                <input asp-for="Input.TenantId" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" placeholder="your-tenant-id" />
+                                                <span asp-validation-for="Input.TenantId" class="text-amber-500 text-sm"></span>
+                                            </div>
+                                            <div>
+                                                <label asp-for="Input.ClientId" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Client ID</label>
+                                                <input asp-for="Input.ClientId" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" placeholder="your-client-id" />
+                                                <span asp-validation-for="Input.ClientId" class="text-amber-500 text-sm"></span>
+                                            </div>
+                                            <div>
+                                                <label asp-for="Input.ClientSecret" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Client Secret</label>
+                                                <input asp-for="Input.ClientSecret" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" type="password" placeholder="your-client-secret" />
+                                                <span asp-validation-for="Input.ClientSecret" class="text-amber-500 text-sm"></span>
+                                            </div>
+                                        </div>
+
+                                        <div id="smtp-fields" class="hidden space-y-4">
+                                            <div class="grid grid-cols-4 gap-4">
+                                                <div class="col-span-3">
+                                                    <label asp-for="Input.Host" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">SMTP Server</label>
+                                                    <input asp-for="Input.Host" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" placeholder="smtp.office365.com" />
+                                                    <span asp-validation-for="Input.Host" class="text-amber-500 text-sm"></span>
+                                                </div>
+                                                <div class="col-span-1">
+                                                    <label asp-for="Input.Port" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Port</label>
+                                                    <input asp-for="Input.Port" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white text-center" placeholder="587" type="number" />
+                                                    <span asp-validation-for="Input.Port" class="text-amber-500 text-sm"></span>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label asp-for="Input.Security" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-tight">Encryption Mode</label>
+                                                <select asp-for="Input.Security" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white appearance-none uppercase">
+                                                    <option value="StartTls">STARTTLS</option>
+                                                    <option value="SslOnConnect">SSL/TLS</option>
+                                                    <option value="Auto">AUTO</option>
+                                                    <option value="None">NONE</option>
+                                                </select>
+                                                <span asp-validation-for="Input.Security" class="text-amber-500 text-sm"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-4 pt-2 border-t border-slate-200 dark:border-primary/10">
+                                            <div>
+                                                <label asp-for="Input.FromEmail" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Username</label>
+                                                <input asp-for="Input.FromEmail" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" placeholder="alex@company.com" />
+                                                <span asp-validation-for="Input.FromEmail" class="text-amber-500 text-sm"></span>
+                                            </div>
+                                            <div id="password-field">
+                                                <label asp-for="Input.Password" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Password</label>
+                                                <input asp-for="Input.Password" class="w-full bg-slate-50 dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" type="password" autocomplete="current-password" placeholder="••••••••••••" />
+                                                <span asp-validation-for="Input.Password" class="text-amber-500 text-sm"></span>
+                                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="p-6 space-y-6 flex-grow">
-                    <div class="flex h-12 items-center justify-center rounded-lg bg-slate-800 p-1 gap-1">
-                        <label class="flex cursor-pointer h-full grow items-center justify-center rounded-md px-3 text-sm font-semibold text-slate-300 has-[:checked]:bg-slate-900 has-[:checked]:text-white has-[:checked]:shadow">
-                            <span>Microsoft SMTP</span>
-                            <input class="hidden" type="radio" asp-for="Input.Provider" value="Microsoft365" id="provider-m365">
-                        </label>
-                        <label class="flex cursor-pointer h-full grow items-center justify-center rounded-md px-3 text-sm font-semibold text-slate-300 has-[:checked]:bg-slate-900 has-[:checked]:text-white has-[:checked]:shadow">
-                            <span>Google SMTP</span>
-                            <input class="hidden" type="radio" asp-for="Input.Provider" value="Gmail" id="provider-gmail">
-                        </label>
-                    </div>
+                <button type="submit" asp-page-handler="Test" class="mt-8 w-full bg-slate-100 dark:bg-primary/20 hover:bg-slate-200 dark:hover:bg-primary/30 text-slate-700 dark:text-white h-12 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all border border-slate-300 dark:border-primary/40 shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">sync_alt</span>
+                    Test Connection
+                </button>
+            </form>
 
-                    <div class="grid grid-cols-3 gap-4">
-                        <div class="col-span-2">
-                            <label asp-for="Input.Host" class="block mb-2 text-sm font-medium text-slate-200">SMTP Server</label>
-                            <input asp-for="Input.Host" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="smtp.office365.com" />
-                            <span asp-validation-for="Input.Host" class="text-amber-300 text-sm"></span>
-                        </div>
-                        <div class="col-span-1">
-                            <label asp-for="Input.Port" class="block mb-2 text-sm font-medium text-slate-200">Port</label>
-                            <input asp-for="Input.Port" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="587" type="number" />
-                            <span asp-validation-for="Input.Port" class="text-amber-300 text-sm"></span>
-                        </div>
+            <!-- Email Compose -->
+            <form method="post" asp-page-handler="Send" asp-antiforgery="true" enctype="multipart/form-data" class="p-8 flex flex-col border-r border-slate-200 dark:border-primary/20 overflow-y-auto bg-slate-50/50 dark:bg-white/[0.02]">
+                <div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-symbols-outlined text-primary">edit_square</span>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-primary/80">Email Compose</h4>
                     </div>
-
-                    <div>
-                        <label asp-for="Input.Security" class="block mb-2 text-sm font-medium text-slate-200">Encryption</label>
-                        <select asp-for="Input.Security" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="StartTls">TLS/StartTLS</option>
-                            <option value="SslOnConnect">SSL on connect</option>
-                            <option value="Auto">Auto</option>
-                            <option value="None">None</option>
-                        </select>
-                        <span asp-validation-for="Input.Security" class="text-amber-300 text-sm"></span>
-                        <p class="text-xs text-slate-400 mt-2">O365: smtp.office365.com:587 (StartTLS). Gmail: smtp.gmail.com:587 (app password).</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-5">
-                        <div>
-                            <label asp-for="Input.FromEmail" class="block mb-2 text-sm font-medium text-slate-200">Username / From</label>
-                            <input asp-for="Input.FromEmail" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="user@domain.com" />
-                            <span asp-validation-for="Input.FromEmail" class="text-amber-300 text-sm"></span>
-                        </div>
-                        <div>
-                            <label asp-for="Input.Password" class="block mb-2 text-sm font-medium text-slate-200">Password / App Password</label>
-                            <input asp-for="Input.Password" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" type="password" autocomplete="current-password" placeholder="********" />
-                            <span asp-validation-for="Input.Password" class="text-amber-300 text-sm"></span>
-                        </div>
-                        <div>
-                            <label asp-for="Input.ToEmail" class="block mb-2 text-sm font-medium text-slate-200">Recipient</label>
-                            <input asp-for="Input.ToEmail" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="recipient@example.com" />
-                            <span asp-validation-for="Input.ToEmail" class="text-amber-300 text-sm"></span>
+                    <div class="space-y-5 flex-1">
+                                        <div>
+                                            <label asp-for="Input.ToEmail" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-tight">Recipient (To)</label>
+                                            <input asp-for="Input.ToEmail" class="w-full bg-white dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" placeholder="client@example.com" />
+                                            <span asp-validation-for="Input.ToEmail" class="text-amber-500 text-xs"></span>
+                                        </div>
+                                        
+                                        <div>
+                                            <label asp-for="Input.Subject" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-tight">Subject Line</label>
+                                            <input asp-for="Input.Subject" class="w-full bg-white dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white" placeholder="Project Update: Q3 Deliverables" />
+                                            <span asp-validation-for="Input.Subject" class="text-amber-500 text-xs"></span>
+                                        </div>
+                                        
+                                        <div class="flex flex-col min-h-0">
+                                            <label asp-for="Input.Body" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-tight">Message Body</label>
+                                            <textarea asp-for="Input.Body" class="flex-1 w-full bg-white dark:bg-background-dark border-slate-200 dark:border-primary/10 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white resize-none" placeholder="Write your message here..."></textarea>
+                                            <span asp-validation-for="Input.Body" class="text-amber-500 text-xs"></span>
+                                        </div>
+                                        
+                                        <div class="mt-5">
+                                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-tight">Attachments</label>
+                                            <label class="block border-2 border-dashed border-slate-200 dark:border-primary/20 rounded-lg p-4 bg-white dark:bg-background-dark/50 text-center group cursor-pointer hover:border-primary/40 transition-colors" id="file-upload-area">
+                                                <div class="flex flex-col items-center justify-center gap-2">
+                                                    <span class="material-symbols-outlined text-slate-400 dark:text-primary/40">cloud_upload</span>
+                                                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Click or drag files to attach</span>
+                                                </div>
+                                                <input asp-for="Input.Attachment" type="file" class="hidden" id="file-input" />
+                                            </label>
+                                            <div id="file-list" class="mt-3 space-y-2 hidden">
+                                                <!-- Files will be displayed here -->
+                                            </div>
+                                            <span asp-validation-for="Input.Attachment" class="text-amber-500 text-xs"></span>
                         </div>
                     </div>
                 </div>
-                <div class="px-6 py-5 border-t border-slate-800 bg-slate-900/70 flex flex-col gap-3">
-                    <button type="submit" asp-page-handler="Test" class="w-full h-11 border-2 border-blue-500 text-blue-200 font-semibold rounded-lg hover:bg-blue-500/10 transition flex items-center justify-center gap-2">
-                        <span class="material-symbols-outlined">network_check</span>
-                        Test Connection
-                    </button>
-                    <p class="text-xs text-slate-500">We only use these values for this single request.</p>
+                <button type="submit" class="mt-8 w-full bg-primary hover:bg-blue-600 text-white h-12 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/20 shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">send</span>
+                    Send Email
+                </button>
+            </form>
+                
+            <!-- History -->
+            <div class="p-8 flex flex-col bg-slate-50/30 dark:bg-white/[0.01] overflow-hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">history</span>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-primary/80">History</h4>
+                    </div>
+                    <button type="button" class="text-xs font-bold text-primary hover:underline">View All</button>
+                </div>
+                <div class="flex-1 overflow-y-auto pr-2">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="text-left border-b border-slate-200 dark:border-primary/10">
+                                <th class="pb-4 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Time</th>
+                                <th class="pb-4 text-[10px] font-bold uppercase text-slate-400 tracking-wider text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-primary/5">
+                            @foreach (var log in Model.RecentLogs)
+                            {
+                                <tr>
+                                    <td class="py-4 text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-tight">@log.Timestamp.ToString("MMM dd")<br/>@log.Timestamp.ToString("hh:mm tt")</td>
+                                    <td class="py-4 text-right">
+                                        <span class="px-2 py-1 rounded-full @(log.Success ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500") text-[10px] font-bold">@(log.Success ? "DELIVERED" : "FAILED")</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-200 dark:border-primary/5 shrink-0">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Latest Recipient</p>
+                    @if (Model.RecentLogs.Any())
+                    {
+                        var latest = Model.RecentLogs.First();
+                        <p class="text-xs font-semibold truncate">@latest.To</p>
+                        <p class="text-[10px] text-slate-500 truncate mt-1">@latest.Subject</p>
+                    }
+                    else
+                    {
+                        <p class="text-xs text-slate-400">No recipients yet</p>
+                    }
                 </div>
             </div>
+        </div>
 
-            <div class="rounded-xl border border-slate-800 bg-slate-900 shadow-xl shadow-slate-900/40 flex flex-col">
-                <div class="px-6 py-5 border-b border-slate-800">
-                    <h2 class="text-lg font-semibold text-white">Email Compose</h2>
+        <!-- Footer Stats -->
+        <div class="h-12 flex items-center justify-between px-6 bg-white dark:bg-[#0b0f18] border-t border-slate-200 dark:border-primary/20 shrink-0 w-full">
+            <div class="flex gap-8">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Email Test</span>
+                    <span class="text-xs font-medium @(Model.SmtpTestLatencyMs.HasValue ? "text-emerald-500" : "text-slate-500 dark:text-slate-400")">@(Model.SmtpTestLatencyMs.HasValue ? $"{Model.SmtpTestLatencyMs}ms" : "—")</span>
                 </div>
-                <div class="p-6 space-y-5 flex-grow">
-                    <div>
-                        <label asp-for="Input.Subject" class="block mb-2 text-sm font-medium text-slate-200">Subject</label>
-                        <input asp-for="Input.Subject" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white h-11 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter email subject" />
-                        <span asp-validation-for="Input.Subject" class="text-amber-300 text-sm"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Input.Body" class="block mb-2 text-sm font-medium text-slate-200">Body</label>
-                        <textarea asp-for="Input.Body" class="w-full rounded-lg border border-slate-700 bg-slate-900 text-white p-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[140px]" placeholder="Compose your email message here..."></textarea>
-                        <span asp-validation-for="Input.Body" class="text-amber-300 text-sm"></span>
-                    </div>
-                    <div>
-                        <label asp-for="Input.Attachment" class="block mb-2 text-sm font-medium text-slate-200">Attachment</label>
-                        <input asp-for="Input.Attachment" type="file" class="block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600" />
-                        <span asp-validation-for="Input.Attachment" class="text-amber-300 text-sm"></span>
-                    </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Graph Send</span>
+                    <span class="text-xs font-medium @(Model.GraphSendLatencyMs.HasValue ? "text-emerald-500" : "text-slate-500 dark:text-slate-400")">@(Model.GraphSendLatencyMs.HasValue ? $"{Model.GraphSendLatencyMs}ms" : "—")</span>
                 </div>
-                <div class="px-6 py-5 border-t border-slate-800 bg-slate-900/70">
-                    <button type="submit" asp-page-handler="Send" class="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30">
-                        <span class="material-symbols-outlined">send</span>
-                        Send Email
-                    </button>
-                    <div class="mt-3 text-xs text-slate-500">
-                        Credentials are not stored; attachments remain in memory for this send.
-                    </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Daily Limit</span>
+                    <span class="text-xs font-medium dark:text-slate-300">@Model.RecentLogs.Count / 5,000</span>
                 </div>
             </div>
-
-            <div class="lg:col-span-2" asp-validation-summary="ModelOnly"></div>
-        </form>
-    </div>
+            <div class="flex gap-4">
+                <button type="button" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-primary transition-colors uppercase tracking-tight">View API Docs</button>
+                <button type="button" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-primary transition-colors uppercase tracking-tight">Support</button>
+            </div>
+        </div>
+    </main>
 </div>
 
 @section Scripts {
@@ -149,27 +249,164 @@
         (() => {
             const defaults = {
                 Microsoft365: { host: 'smtp.office365.com', port: 587, security: 'StartTls' },
-                Gmail: { host: 'smtp.gmail.com', port: 587, security: 'StartTls' }
+                Gmail: { host: 'smtp.gmail.com', port: 587, security: 'StartTls' },
+                Custom: { host: '', port: 587, security: 'StartTls' }
             };
 
             const hostInput = document.getElementById('Input_Host');
             const portInput = document.getElementById('Input_Port');
             const securitySelect = document.getElementById('Input_Security');
+            const passwordInput = document.getElementById('Input_Password');
+            const tenantInput = document.getElementById('Input_TenantId');
+            const clientIdInput = document.getElementById('Input_ClientId');
+            const clientSecretInput = document.getElementById('Input_ClientSecret');
 
             const applyDefaults = provider => {
                 const preset = defaults[provider];
-                hostInput.value = preset.host;
-                portInput.value = preset.port;
-                securitySelect.value = preset.security;
+                if (preset) {
+                    hostInput.value = preset.host;
+                    portInput.value = preset.port;
+                    securitySelect.value = preset.security;
+                }
+            };
+
+            const smtpFields = document.getElementById('smtp-fields');
+            const oauthFields = document.getElementById('oauth-fields');
+            const passwordField = document.getElementById('password-field');
+
+            const toggleFields = provider => {
+                if (provider === 'Microsoft365') {
+                    smtpFields.classList.add('hidden');
+                    oauthFields.classList.remove('hidden');
+                    passwordField.classList.add('hidden');
+                    
+                    // Disable validation for hidden SMTP and password fields
+                    hostInput.removeAttribute('required');
+                    hostInput.removeAttribute('data-val-required');
+                    portInput.removeAttribute('required');
+                    portInput.removeAttribute('data-val-required');
+                    securitySelect.removeAttribute('required');
+                    securitySelect.removeAttribute('data-val-required');
+                    passwordInput.removeAttribute('required');
+                    passwordInput.removeAttribute('data-val-required');
+                    
+                    // Enable validation for OAuth fields
+                    if (tenantInput) tenantInput.setAttribute('required', 'required');
+                    if (clientIdInput) clientIdInput.setAttribute('required', 'required');
+                    if (clientSecretInput) clientSecretInput.setAttribute('required', 'required');
+                } else {
+                    smtpFields.classList.remove('hidden');
+                    oauthFields.classList.add('hidden');
+                    passwordField.classList.remove('hidden');
+                    
+                    // Enable validation for visible SMTP fields
+                    hostInput.setAttribute('required', 'required');
+                    portInput.setAttribute('required', 'required');
+                    securitySelect.setAttribute('required', 'required');
+                    passwordInput.setAttribute('required', 'required');
+                    
+                    // Disable validation for OAuth fields
+                    if (tenantInput) tenantInput.removeAttribute('required');
+                    if (tenantInput) tenantInput.removeAttribute('data-val-required');
+                    if (clientIdInput) clientIdInput.removeAttribute('required');
+                    if (clientIdInput) clientIdInput.removeAttribute('data-val-required');
+                    if (clientSecretInput) clientSecretInput.removeAttribute('required');
+                    if (clientSecretInput) clientSecretInput.removeAttribute('data-val-required');
+                }
+                
+                // Reparse unobtrusive validation to pick up attribute changes
+                const form = document.querySelector('form');
+                if (form && $.validator && $.validator.unobtrusive) {
+                    $.validator.unobtrusive.parse(form);
+                }
             };
 
             document.querySelectorAll('input[name="Input.Provider"]').forEach(radio => {
-                radio.addEventListener('change', evt => applyDefaults(evt.target.value));
+                radio.addEventListener('change', evt => {
+                    applyDefaults(evt.target.value);
+                    toggleFields(evt.target.value);
+                });
             });
 
             const checked = document.querySelector('input[name="Input.Provider"]:checked');
             if (checked) {
                 applyDefaults(checked.value);
+                toggleFields(checked.value);
+            }
+
+            const root = document.documentElement;
+            const themeLightIcon = document.getElementById('theme-light');
+            const themeDarkIcon = document.getElementById('theme-dark');
+            const stored = localStorage.getItem('theme');
+
+            const setTheme = mode => {
+                if (mode === 'dark') {
+                    root.classList.add('dark');
+                    themeLightIcon?.classList.remove('bg-white', 'text-slate-900');
+                    themeLightIcon?.classList.add('bg-transparent', 'text-slate-400');
+                    themeDarkIcon?.classList.remove('bg-transparent', 'text-slate-500');
+                    themeDarkIcon?.classList.add('bg-primary', 'text-white');
+                } else {
+                    root.classList.remove('dark');
+                    themeLightIcon?.classList.remove('bg-transparent', 'text-slate-400');
+                    themeLightIcon?.classList.add('bg-white', 'text-slate-900');
+                    themeDarkIcon?.classList.remove('bg-primary', 'text-white');
+                    themeDarkIcon?.classList.add('bg-transparent', 'text-slate-500');
+                }
+                localStorage.setItem('theme', mode);
+            };
+
+            setTheme(stored === 'light' ? 'light' : 'dark');
+
+            themeLightIcon?.addEventListener('click', () => setTheme('light'));
+            themeDarkIcon?.addEventListener('click', () => setTheme('dark'));
+
+            // File attachment handling
+            const fileInput = document.getElementById('file-input');
+            const fileList = document.getElementById('file-list');
+
+            // Status toast auto-dismiss
+            const statusToast = document.getElementById('status-toast');
+            if (statusToast) {
+                window.setTimeout(() => {
+                    statusToast.remove();
+                }, 5000);
+            }
+            
+            if (fileInput && fileList) {
+                fileInput.addEventListener('change', (e) => {
+                    const files = e.target.files;
+                    if (files.length > 0) {
+                        fileList.classList.remove('hidden');
+                        fileList.innerHTML = '';
+                        
+                        Array.from(files).forEach((file, index) => {
+                            const fileSize = (file.size / (1024 * 1024)).toFixed(1);
+                            const fileItem = document.createElement('div');
+                            fileItem.className = 'flex items-center justify-between p-2 bg-slate-100 dark:bg-primary/5 rounded border border-slate-200 dark:border-primary/10';
+                            fileItem.innerHTML = `
+                                <div class="flex items-center gap-2 overflow-hidden">
+                                    <span class="material-symbols-outlined text-sm text-slate-400">description</span>
+                                    <span class="text-[11px] font-medium truncate dark:text-slate-300">${file.name}</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-500 shrink-0">${fileSize} MB</span>
+                                </div>
+                                <button type="button" class="text-slate-400 hover:text-rose-500 transition-colors remove-file" data-index="${index}">
+                                    <span class="material-symbols-outlined text-sm">close</span>
+                                </button>
+                            `;
+                            fileList.appendChild(fileItem);
+                        });
+
+                        // Add remove file handlers
+                        fileList.querySelectorAll('.remove-file').forEach(btn => {
+                            btn.addEventListener('click', () => {
+                                fileInput.value = '';
+                                fileList.classList.add('hidden');
+                                fileList.innerHTML = '';
+                            });
+                        });
+                    }
+                });
             }
         })();
     </script>

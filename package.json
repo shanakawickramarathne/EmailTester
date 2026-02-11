@@ -1,0 +1,25 @@
+{
+  "name": "smstester",
+  "version": "1.0.0",
+  "description": "Small ASP.NET Core 9 Razor Pages app to send test emails through Microsoft 365 (via Microsoft Graph OAuth) or Gmail (via SMTP) with editable defaults, optional attachment, and a simple Bootstrap UI.",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./Styles/input.css -o ./wwwroot/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./Styles/input.css -o ./wwwroot/css/tailwind.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanakawickramarathne/EmailTester.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/shanakawickramarathne/EmailTester/issues"
+  },
+  "homepage": "https://github.com/shanakawickramarathne/EmailTester#readme",
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.11",
+    "tailwindcss": "^3.4.19"
+  }
+}
